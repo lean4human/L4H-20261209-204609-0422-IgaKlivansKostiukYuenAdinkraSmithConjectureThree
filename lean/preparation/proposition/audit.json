@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The paper allows all positive N, including N = 1, and does not require connectivity in Definition 3. Lean permits one color and multiple connected components.",
+      "clause": "domain",
+      "conclusion": "These conditions specify the domain of the implication. They restrict the graphs to which the prescribed integer and polynomial Smith diagonals refer.",
+      "definitions": "SimpleGraph supplies undirected simple adjacency. Fixed-point-free involutions, adjacency coverage and uniqueColor describe proper colored matchings, and symmetricSign with signUnit supplies a signed undirected edge.",
+      "dependencies": "The encoding uses finite vertex types, simple graph adjacency and integer signs. Every undirected signed color edge appears at both of its endpoints.",
+      "hypotheses": "Definition 3 on pages 6–7 explicitly requires finiteness, bipartiteness, nonemptiness and at least one color. The Lean fields and the q + 1 binder encode all four.",
+      "nonvacuity": "A single edge with color 1, a unit sign, and heights zero and one meets the graph domain. Example 6 also supplies a five-color graph.",
+      "quantifiers": "For each positive color count, quantify over a finite vertex type, a graph, and the edge data indexed by color and vertex.",
+      "scope_and_credit": "Definition 3 supplies the domain of the conjecture by Iga, Klivans, Kostiuk and Yuen. The frozen Lean predicate credits the fixed TrureTuring graph encoding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With a single color the distinct-color conditions are vacuous, and closure for the repeated color is the matching identity. For two colors every component of their subgraph is a four-cycle.",
+      "clause": "bicolor-squares-and-signs",
+      "conclusion": "These are the bicolor components and the total oddness of Definition 3, which constrain the input of the Smith-form implication.",
+      "definitions": "alternatingSquare lists the four vertices. Its injectivity gives distinctness, and squareCloses and matching finish the circuit. The two matchings exhaust the two-color edges at each vertex.",
+      "dependencies": "The adjacency and uniqueColor fields identify the two involutions with precisely the selected edges. signUnit makes the parity test equivalent to the source condition.",
+      "hypotheses": "The odd sign condition uses the symmetric edge signs, each equal to one or minus one, so a product of minus one means an odd number of negative signs.",
+      "nonvacuity": "The three-color cube of Example 3 illustrates actual bicolor squares with one or three dashed edges. The two-color laws allow both sign counts.",
+      "quantifiers": "The square and sign constraints apply to every vertex and every pair of different colors. The closure identity also holds for equal colors by involutivity.",
+      "scope_and_credit": "The bicolor and dashed-edge conditions are on page 7 of the fixed preprint. They apply to all input decorations in Conjecture 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Lean type permits negative heights and independent shifts on different components, consistent with the source height condition.",
+      "clause": "height",
+      "conclusion": "A valid height is part of the Adinkra predicate. The two matrices depend only on the edge colors and signs.",
+      "definitions": "An edge from v to its color neighbor is encoded by step c v. The absolute difference ignores whether the endpoint has a larger or smaller height.",
+      "dependencies": "Adjacency coverage, given by adj_iff, converts the color-indexed Lean height condition into the paper condition on adjacent vertices.",
+      "hypotheses": "The heights have codomain integers and unit absolute difference along each edge, as stated in Definition 3 on pages 6–7.",
+      "nonvacuity": "Assigning zero to one side and one to the other side of a bipartition gives a witness for the height law on every edge.",
+      "quantifiers": "The proposition ranges over integer-valued heights and requires the unit step at every vertex and color, hence at both endpoints of every edge.",
+      "scope_and_credit": "The definition and the explanation that particular heights play no further role appear on pages 6–7 of the fixed preprint.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sum still includes the sole color when N = 1. Reindexing both axes by the same vertex order preserves the Smith factors.",
+      "clause": "integer-laplacian",
+      "conclusion": "The identity scalar minus the sum is the integer signed Laplacian in the antecedent, as defined in section 2.1 and decomposed by color in section 6.1.",
+      "definitions": "colorMatrix places the sign in the entry for the edge of the selected color and zero elsewhere. The ordinary degree in the diagonal is N.",
+      "dependencies": "The matrix sum and reindexing are Mathlib operations. The graph predicate identifies the nonzero entries with the signed edges specified by the source.",
+      "hypotheses": "One edge per color at each vertex gives the ordinary degree N, independently of the signs. No loops put signed adjacency on the diagonal.",
+      "nonvacuity": "The five-color prism in Example 6 is an instance of the matrix definition, with five for the diagonal and signed off-diagonal edge entries.",
+      "quantifiers": "The matrix indexes every ordered pair of vertices, and the sum ranges over all N colors for any given finite Adinkra.",
+      "scope_and_credit": "Pages 3–4 and pages 20–21 give the matrix construction. The integer Smith certificate for the five-color example is separately recorded in TrureTuring.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For N = 1 the sum of the other colors is empty and the specialization is x times the ordinary Laplacian. Evaluation at x = 1 recovers the integral matrix for every N.",
+      "clause": "polynomial-laplacian",
+      "conclusion": "The constructed matrix is the specialized colored signed Laplacian over integer polynomials, as used in the conclusion of Conjecture 3.",
+      "definitions": "weight gives X to Fin.last q and one to each other color. The sum on the diagonal is x plus N minus one, and C embeds the signed adjacency entries.",
+      "dependencies": "The color matrices are embedded coefficientwise using C, with the weighted degree prescribed by the sum in section 6.1 and the specialization in diagram (24).",
+      "hypotheses": "Section 6.2 sets x1 to x and all other color variables to one. Order the paper colors as 2 through N followed by 1 to obtain the Lean indexing.",
+      "nonvacuity": "Example 6 supplies a graph with a choice of the matching between layers as the distinguished color. Any selected color can be relabeled as paper color 1.",
+      "quantifiers": "For each graph and vertex order, the conclusion uses one distinguished color. The universal input data include every labeling of the colors.",
+      "scope_and_credit": "The definition and specialization are those of Iga, Klivans, Kostiuk and Yuen in sections 6.1–6.2, with the Lean color order documented in the fixed upstream claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero diagonal factors are permitted at the end of the chain. There is no assumption that the polynomial coefficient ring is a principal ideal domain.",
+      "clause": "smith-equivalence",
+      "conclusion": "The exact diagonal, up to the ability to choose unit multiples through invertible operations, supplies the required Smith form and its factors.",
+      "definitions": "A determinant is a unit exactly when the square matrix is invertible over the commutative ring. The product U M V equals the prescribed diagonal.",
+      "dependencies": "The definition uses unit determinants and a divisibility chain, in agreement with Smith equivalence in sections 5 and 6 of the preprint.",
+      "hypotheses": "The matrix and the factors have the same finite dimension and ring. Successive divisibility is equivalent to all ordered-pair divisibility by transitivity.",
+      "nonvacuity": "The integral premise is attained in the fixed prism certificate, which gives eight unit factors followed by eight factors of 20.",
+      "quantifiers": "For each given matrix and prescribed list the row and column matrices are existentially quantified over the same coefficient ring.",
+      "scope_and_credit": "The paper specifies the required Smith diagonal over each ring. The fixed TrureTuring declaration settles the polynomial existence assertion by counterexample.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 both tail factors are zero, with the unit block still present. At N = 2 the polynomial tail is 2x. The target casts N to integers before subtraction.",
+      "clause": "conjecture-3",
+      "conclusion": "The conclusion asserts existence over integer polynomials with half the entries one and half the polynomial 2(N−1)x+(N−1)(N−2). It preserves both clauses of Conjecture 3.",
+      "definitions": "HasSmithFactors uses the same Smith equivalence at both stages. halfFactors takes precisely the first half because a fixed-point-free color involution pairs the vertices.",
+      "dependencies": "Section 6.2 and diagram (24) fix the lift. The target compares the integer Smith diagonal with the Smith diagonal of that single-variable specialization.",
+      "hypotheses": "The first implication assumes Definition 3. The second assumes an integral Smith diagonal, with half the entries one and half N squared minus N, exactly N multiplied by the quantity N minus one.",
+      "nonvacuity": "The fixed prism instance has sixteen vertices, five colors, and integral factors one and 20 with multiplicity eight, so the integral premise is attainable.",
+      "quantifiers": "The proposition is universal over finite nonempty Adinkras of every positive color count, their signs and heights, and all vertex orderings.",
+      "scope_and_credit": "Conjecture 3 on page 33 is the positive proposition posed by the four authors. The formal negation is attributed separately to the fixed TrureTuring result.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "e364c12d4023046bbaf776c1a27111bb497795a4904616588d28ef543e5275f2",
+  "repository": "lean4human/L4H-20261209-204609-0422-IgaKlivansKostiukYuenAdinkraSmithConjectureThree",
+  "reviewer_operation": "site-review-WCRTL-NWIa1A0VaFrcnJbNvufBd0eNLWVK_6tocVxF8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README states the graph data and Smith equivalence, defines both matrices, and gives the integer premise and the full polynomial conclusion. These clauses cover Definition 3, sections 2.1 and 6.1–6.2, and the complete sentence of Conjecture 3 on page 33. The frozen Lean statement retains the universal graph and ordering choices, applies the specified integral premise, and demands the polynomial form with the exact factor list. Relabeling expresses the source designation of color 1 without restricting decorated graphs.",
+  "source_digest": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b",
+  "target_id": "proposition"
+}

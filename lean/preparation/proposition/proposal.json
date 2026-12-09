@@ -1,0 +1,114 @@
+{
+  "clauses": [
+    {
+      "excerpt": "An Adinkra here is a nonempty finite simple bipartite graph with $N\\ge 1$, one edge of each color at each vertex, and a sign on each undirected edge in $\\{1,-1\\}$.",
+      "id": "domain",
+      "lean_fragment": "structure AdinkraSmithThree.IsAdinkra {W : Type*} [Fintype W] {N : ℕ}\n    (graph : SimpleGraph W) (step : Fin N → W → W) (sign : Fin N → W → ℤ)\n    (height : W → ℤ) : Prop where\n  colorsPos : 0 < N\n  nonempty : Nonempty W\n  bipartite : graph.IsBipartite\n  matching : ∀ c v, step c (step c v) = v\n  loopless : ∀ c v, step c v ≠ v\n  adj_iff : ∀ v w, graph.Adj v w ↔ ∃ c, step c v = w\n  uniqueColor : ∀ v w, graph.Adj v w → ∃! c, step c v = w\n  symmetricSign : ∀ c v, sign c (step c v) = sign c v\n  signUnit : ∀ c v, sign c v = 1 ∨ sign c v = -1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The edges of any two distinct colors form disjoint four-cycles, each with an odd number of negative edges.",
+      "id": "bicolor-squares-and-signs",
+      "lean_fragment": "squareDistinct : ∀ c d v, c ≠ d → Function.Injective (AdinkraSmithThree.alternatingSquare step c d v)\n  squareCloses : ∀ c d v, step c (step d (step c v)) = step d v\n  oddDash : ∀ c d v, c ≠ d →\n    sign c v * sign d (step c v) * sign c (step d (step c v)) * sign d (step d v) = -1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An integer height function differs by $1$ in absolute value across each edge.",
+      "id": "height",
+      "lean_fragment": "heightStep : ∀ c v, |height (step c v) - height v| = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the signed adjacency matrix $A_i$ of color $i$, set $L=NI-\\sum_{i=1}^N A_i$",
+      "id": "integer-laplacian",
+      "lean_fragment": "def AdinkraSmithThree.colorMatrix {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) (c : Fin N) : Matrix W W ℤ :=\n  Matrix.of fun v w => if neighbor c v = w then sign c v else 0\n\n/-- The degree matrix uses the ordinary, unsigned degree (N). -/\ndef AdinkraSmithThree.signedLaplacian {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) : Matrix W W ℤ :=\n  (N : ℤ) • (1 : Matrix W W ℤ) - ∑ c, AdinkraSmithThree.colorMatrix neighbor sign c",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$\\widehat L=(x+N-1)I-xA_1-\\sum_{i=2}^N A_i$",
+      "id": "polynomial-laplacian",
+      "lean_fragment": "noncomputable def AdinkraSmithThree.polynomialLaplacian {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) (distinguished : Fin N) :\n    Matrix W W ℤ[X] :=\n  let weight (c : Fin N) : ℤ[X] := if c = distinguished then X else 1\n  (∑ c, weight c) • (1 : Matrix W W ℤ[X]) -\n    ∑ c, weight c • (AdinkraSmithThree.colorMatrix neighbor sign c).map C",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A prescribed Smith diagonal means that invertible row and column changes over the specified ring give that diagonal, with each diagonal entry dividing the next.",
+      "id": "smith-equivalence",
+      "lean_fragment": "def AdinkraSmithThree.HasSmithFactors {R : Type*} [CommRing R] {n : ℕ}\n    (M : Matrix (Fin n) (Fin n) R) (factors : Fin n → R) : Prop :=\n  ∃ (U V : Matrix (Fin n) (Fin n) R),\n    IsUnit U.det ∧ IsUnit V.det ∧ U * M * V = diagonal factors ∧\n      ∀ ⦃i j⦄, i ≤ j → factors i ∣ factors j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every Adinkra on $N$ colors with vertex set $V$, in any vertex order, suppose the signed Laplacian $L$ over $\\mathbb{Z}$ has Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $N(N-1)$. Does the colored signed Laplacian $\\widehat L$ over $\\mathbb{Z}[x]$ have Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $2(N-1)x+(N-1)(N-2)$?",
+      "id": "conjecture-3",
+      "lean_fragment": "def AdinkraSmithThree.integerFactors (n N : ℕ) : Fin n → ℤ :=\n  AdinkraSmithThree.halfFactors n ((N : ℤ)^2 - N)\n\nnoncomputable def AdinkraSmithThree.polynomialFactors (n N : ℕ) : Fin n → ℤ[X] :=\n  AdinkraSmithThree.halfFactors n\n    (C (2 * ((N : ℤ) - 1)) * X + C (((N : ℤ) - 1) * ((N : ℤ) - 2)))\n\n/-- Conjecture 3 of Iga–Klivans–Kostiuk–Yuen, arXiv:2202.02821v1, p. 33,\nincluding both existence and the specified polynomial factors. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (W : Type) [Fintype W] [DecidableEq W] (q : ℕ) (G : SimpleGraph W)\n    (neighbor : Fin (q + 1) → W → W) (sign : Fin (q + 1) → W → ℤ)\n    (height : W → ℤ) (order : W ≃ Fin (Fintype.card W)),\n    AdinkraSmithThree.IsAdinkra G neighbor sign height →\n    AdinkraSmithThree.HasSmithFactors (Matrix.reindex order order (AdinkraSmithThree.signedLaplacian neighbor sign))\n      (AdinkraSmithThree.integerFactors (Fintype.card W) (q + 1)) →\n    AdinkraSmithThree.HasSmithFactors (Matrix.reindex order order (AdinkraSmithThree.polynomialLaplacian neighbor sign (Fin.last q)))\n      (AdinkraSmithThree.polynomialFactors (Fintype.card W) (q + 1))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d613f52a9809fff181994c8dd16eebf15d477053",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target expresses the complete implication in Conjecture 3. It gives one color the indeterminate, assumes the specified integral Smith diagonal, and asks for the prescribed polynomial Smith diagonal, including its existence.",
+      "credit": "Kevin Iga, Caroline Klivans, Jordan Kostiuk, and Chi Ho Yuen posed Conjecture 3 in arXiv:2202.02821v1, page 33. The same paper describes the five-color prism in Example 6. TrureTuring supplies the fixed formal refutation and the definitions cited in the Lean file.",
+      "motivation": "Section 6.2 relates the colored signed Laplacian to both the integer specialization and polynomial reductions modulo primes. A Smith form over the integer polynomial ring would give a common diagonal before either specialization.",
+      "statement": "For every Adinkra on $N$ colors with vertex set $V$, in any vertex order, suppose the signed Laplacian $L$ over $\\mathbb{Z}$ has Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $N(N-1)$. Does the colored signed Laplacian $\\widehat L$ over $\\mathbb{Z}[x]$ have Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $2(N-1)x+(N-1)(N-2)$?",
+      "title": "The Adinkra Polynomial Smith Form Conjecture (Iga–Klivans–Kostiuk–Yuen, Conjecture 3)"
+    },
+    "zh": {
+      "contribution": "冻结目标表达猜想 3 的完整蕴含。它以一类边的权重为不定元，以指定的整数史密斯对角形为前提，要求相应的多项式史密斯标准形存在且具有原文指定的因子。",
+      "credit": "Kevin Iga、Caroline Klivans、Jordan Kostiuk 和 Chi Ho Yuen 在 arXiv:2202.02821v1 第 33 页提出猜想 3，并在例 6 描述五色棱柱。Lean 文件标注了 TrureTuring 的固定定义出处，形式化否证也归于所引的固定声明。",
+      "motivation": "论文第 6.2 节把带色有符号拉普拉斯连接到整数特化与模素数的多项式约化。若整系数多项式环上存在史密斯标准形，同一个对角形可以在两种特化前给出统一描述。",
+      "statement": "对每个有 $N$ 种边色、顶点集为 $V$ 的 Adinkra，在任意顶点排序下，假设整数环 $\\mathbb{Z}$ 上的有符号拉普拉斯矩阵 $L$ 的史密斯标准形对角线上，前 $|V|/2$ 项为 $1$，后 $|V|/2$ 项为 $N(N-1)$。那么，多项式环 $\\mathbb{Z}[x]$ 上的带色有符号拉普拉斯矩阵 $\\widehat L$ 是否有史密斯标准形，其对角线上前 $|V|/2$ 项为 $1$，后 $|V|/2$ 项为 $2(N-1)x+(N-1)(N-2)$？",
+      "title": "Adinkra 多项式史密斯标准形猜想（Iga–Klivans–Kostiuk–Yuen 猜想 3）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-204609-0422-IgaKlivansKostiukYuenAdinkraSmithConjectureThree",
+  "review_scope": {
+    "boundary_cases": "The empty graph and zero colors are excluded by the source. A single color is allowed and gives a zero tail in the two prescriptions. One color matching pairs the vertices, so the half-block lengths are exact.",
+    "correspondence": {
+      "conclusion": "Over the integer polynomial ring the specialized colored Laplacian is required to have a Smith form with two equal blocks, one and 2(N−1)x+(N−1)(N−2).",
+      "correspondence": "wishpool_target_prop carries the integer form to the polynomial form in the forward direction. Fin.last q represents paper color 1 under the color order 2 through N followed by 1. Matrix.reindex applies the chosen vertex order to both matrices.",
+      "definitions": "Definition 3 on pages 6–7 supplies the decorated graph. Sections 2.1 and 6.1–6.2 supply the integer and specialized colored Laplacians. Unit-determinant row and column equivalence with a divisibility chain defines the specified Smith diagonal.",
+      "hypotheses": "A finite nonempty Adinkra has N positive, and the integer signed Laplacian must have two equal blocks of factors, one and N(N−1). Any vertex order may be used.",
+      "reviewer": "site-review-WCRTL-NWIa1A0VaFrcnJbNvufBd0eNLWVK_6tocVxF8",
+      "scope": "The target covers all inputs of Conjecture 3, including the existence and factor specifications. The fixed upstream theorem is the separate negation of that whole implication.",
+      "source_statement": "The frozen English statement gives the implication in Conjecture 3 of arXiv:2202.02821v1 on printed and PDF page 33. The Chinese publication string gives the same implication."
+    },
+    "dependencies": "Target.lean imports Mathlib. The proof candidate separately pins TrureTuring at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 and imports AdinkraSmithRefutation to obtain the formal negation.",
+    "domains": "Finite simple bipartite signed graphs with one edge of each color at every vertex, alternating bicolor four-cycles with odd dashing, and integer heights changing by one along edges. Matrix rings are integers and integer polynomials.",
+    "nonvacuity": "The fixed five-color prism has sixteen vertices and the assumed integral diagonal with eight ones and eight twenties. Its chosen weighted matching is present in the polynomial matrix.",
+    "preparer": "site-publication-d613f52a9809fff181994c8dd16eebf15d477053",
+    "reviewer": "site-review-WCRTL-NWIa1A0VaFrcnJbNvufBd0eNLWVK_6tocVxF8",
+    "source_sha256": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b",
+    "target_digest": "ae69d23cf856de283ec6ae0603a9b0f56496de9247566a7efcd6b1153fbb808f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kevin Iga",
+      "Caroline Klivans",
+      "Jordan Kostiuk",
+      "Chi Ho Yuen"
+    ],
+    "locator": "§9, Conjecture 3, printed p. 33 (PDF p. 33).",
+    "path": "README.md",
+    "prior_credit": "Iga, Klivans, Kostiuk, and Yuen posed Conjecture 3 and described the underlying five-color prism in Example 6 (pp. 12–13). TrureTuring’s fixed Lean declaration AdinkraSmithRefutation.result refutes the entire conjecture. The prism has the prescribed integer Smith diagonal, and its polynomial lift with the interlayer matching weighted by x admits no Smith form over the integer polynomial ring.",
+    "revision": "d613f52a9809fff181994c8dd16eebf15d477053",
+    "sha256": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b"
+  },
+  "source_digest": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b",
+  "sources": {
+    "README.md": {
+      "sha256": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/- The graph predicate and matrix definitions follow TrureTuring (Apache-2.0),\n   AdinkraPrismGraph.lean and AdinkraSmithRefutation.lean at\n   0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5. -/\n\nopen Matrix Polynomial\nopen scoped BigOperators\n\n/-- In cyclic order, the vertices visited by alternating colors `c` and `d`. -/\ndef AdinkraSmithThree.alternatingSquare {W K : Type*} (neighbor : K → W → W)\n    (c d : K) (v : W) : Fin 4 → W :=\n  ![v, neighbor c v, neighbor d (neighbor c v), neighbor d v]\n\n/-- Definition 3 in matching form. Each pair of distinct colors\ncloses an alternating square and exhausts the incident edges of those colors\nat its four distinct vertices. -/\nstructure AdinkraSmithThree.IsAdinkra {W : Type*} [Fintype W] {N : ℕ}\n    (graph : SimpleGraph W) (step : Fin N → W → W) (sign : Fin N → W → ℤ)\n    (height : W → ℤ) : Prop where\n  colorsPos : 0 < N\n  nonempty : Nonempty W\n  bipartite : graph.IsBipartite\n  matching : ∀ c v, step c (step c v) = v\n  loopless : ∀ c v, step c v ≠ v\n  adj_iff : ∀ v w, graph.Adj v w ↔ ∃ c, step c v = w\n  uniqueColor : ∀ v w, graph.Adj v w → ∃! c, step c v = w\n  symmetricSign : ∀ c v, sign c (step c v) = sign c v\n  signUnit : ∀ c v, sign c v = 1 ∨ sign c v = -1\n  squareDistinct : ∀ c d v, c ≠ d → Function.Injective (AdinkraSmithThree.alternatingSquare step c d v)\n  squareCloses : ∀ c d v, step c (step d (step c v)) = step d v\n  oddDash : ∀ c d v, c ≠ d →\n    sign c v * sign d (step c v) * sign c (step d (step c v)) * sign d (step d v) = -1\n  heightStep : ∀ c v, |height (step c v) - height v| = 1\n\n/-- The signed adjacency matrix for one color in §6.1 of arXiv:2202.02821v1. -/\ndef AdinkraSmithThree.colorMatrix {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) (c : Fin N) : Matrix W W ℤ :=\n  Matrix.of fun v w => if neighbor c v = w then sign c v else 0\n\n/-- The degree matrix uses the ordinary, unsigned degree (N). -/\ndef AdinkraSmithThree.signedLaplacian {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) : Matrix W W ℤ :=\n  (N : ℤ) • (1 : Matrix W W ℤ) - ∑ c, AdinkraSmithThree.colorMatrix neighbor sign c\n\n/-- §6.2 specializes the colored Laplacian by giving the distinguished color weight\n`X` and every other color weight one. The diagonal is the sum of the color weights. -/\nnoncomputable def AdinkraSmithThree.polynomialLaplacian {W : Type*} [DecidableEq W] {N : ℕ}\n    (neighbor : Fin N → W → W) (sign : Fin N → W → ℤ) (distinguished : Fin N) :\n    Matrix W W ℤ[X] :=\n  let weight (c : Fin N) : ℤ[X] := if c = distinguished then X else 1\n  (∑ c, weight c) • (1 : Matrix W W ℤ[X]) -\n    ∑ c, weight c • (AdinkraSmithThree.colorMatrix neighbor sign c).map C\n\n/-- Row and column operations over the input ring exhibit these ordered Smith factors. -/\ndef AdinkraSmithThree.HasSmithFactors {R : Type*} [CommRing R] {n : ℕ}\n    (M : Matrix (Fin n) (Fin n) R) (factors : Fin n → R) : Prop :=\n  ∃ (U V : Matrix (Fin n) (Fin n) R),\n    IsUnit U.det ∧ IsUnit V.det ∧ U * M * V = diagonal factors ∧\n      ∀ ⦃i j⦄, i ≤ j → factors i ∣ factors j\n\n/-- The first half of the factors are one. -/\ndef AdinkraSmithThree.halfFactors {R : Type*} [One R] (n : ℕ) (tail : R) (i : Fin n) : R :=\n  if i.val < n / 2 then 1 else tail\n\ndef AdinkraSmithThree.integerFactors (n N : ℕ) : Fin n → ℤ :=\n  AdinkraSmithThree.halfFactors n ((N : ℤ)^2 - N)\n\nnoncomputable def AdinkraSmithThree.polynomialFactors (n N : ℕ) : Fin n → ℤ[X] :=\n  AdinkraSmithThree.halfFactors n\n    (C (2 * ((N : ℤ) - 1)) * X + C (((N : ℤ) - 1) * ((N : ℤ) - 2)))\n\n/-- Conjecture 3 of Iga–Klivans–Kostiuk–Yuen, arXiv:2202.02821v1, p. 33,\nincluding both existence and the specified polynomial factors. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (W : Type) [Fintype W] [DecidableEq W] (q : ℕ) (G : SimpleGraph W)\n    (neighbor : Fin (q + 1) → W → W) (sign : Fin (q + 1) → W → ℤ)\n    (height : W → ℤ) (order : W ≃ Fin (Fintype.card W)),\n    AdinkraSmithThree.IsAdinkra G neighbor sign height →\n    AdinkraSmithThree.HasSmithFactors (Matrix.reindex order order (AdinkraSmithThree.signedLaplacian neighbor sign))\n      (AdinkraSmithThree.integerFactors (Fintype.card W) (q + 1)) →\n    AdinkraSmithThree.HasSmithFactors (Matrix.reindex order order (AdinkraSmithThree.polynomialLaplacian neighbor sign (Fin.last q)))\n      (AdinkraSmithThree.polynomialFactors (Fintype.card W) (q + 1))\n",
+    "state": "preparing",
+    "target_digest": "ae69d23cf856de283ec6ae0603a9b0f56496de9247566a7efcd6b1153fbb808f"
+  },
+  "target_id": "proposition"
+}
