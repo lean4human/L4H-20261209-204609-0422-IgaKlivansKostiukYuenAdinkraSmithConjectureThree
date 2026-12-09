@@ -9,5 +9,36 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-204609-0422-IgaKlivansKostiukYuenAdinkraSmithConjectureThree",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every Adinkra on $N$ colors with vertex set $V$, in any vertex order, suppose the signed Laplacian $L$ over $\\mathbb{Z}$ has Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $N(N-1)$. Does the colored signed Laplacian $\\widehat L$ over $\\mathbb{Z}[x]$ have Smith diagonal consisting of $|V|/2$ copies of $1$ followed by $|V|/2$ copies of $2(N-1)x+(N-1)(N-2)$?",
+          "title": "The Adinkra Polynomial Smith Form Conjecture (Iga–Klivans–Kostiuk–Yuen, Conjecture 3)",
+          "value": "The conjecture asks when a Smith diagonal over $\\mathbb{Z}[x]$ can simultaneously control the integer specialization at $x=1$ and the reductions over $\\mathbb{F}_p[x]$ in diagram (24)."
+        },
+        "zh": {
+          "statement": "对每个有 $N$ 种边色、顶点集为 $V$ 的 Adinkra，在任意顶点排序下，假设整数环 $\\mathbb{Z}$ 上的有符号拉普拉斯矩阵 $L$ 的史密斯标准形对角线上，前 $|V|/2$ 项为 $1$，后 $|V|/2$ 项为 $N(N-1)$。那么，多项式环 $\\mathbb{Z}[x]$ 上的带色有符号拉普拉斯矩阵 $\\widehat L$ 是否有史密斯标准形，其对角线上前 $|V|/2$ 项为 $1$，后 $|V|/2$ 项为 $2(N-1)x+(N-1)(N-2)$？",
+          "title": "Adinkra 多项式史密斯标准形猜想（Iga–Klivans–Kostiuk–Yuen 猜想 3）",
+          "value": "原文式 (24) 把整系数多项式矩阵与它在 $x=1$ 的整数特化以及在 $\\mathbb{F}_p[x]$ 上的约化联系起来。猜想问何时能用 $\\mathbb{Z}[x]$ 上同一个史密斯对角形刻画这些矩阵。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kevin Iga",
+          "Caroline Klivans",
+          "Jordan Kostiuk",
+          "Chi Ho Yuen"
+        ],
+        "locator": "§9, Conjecture 3, printed p. 33 (PDF p. 33).",
+        "path": "README.md",
+        "prior_credit": "Iga, Klivans, Kostiuk, and Yuen posed Conjecture 3 and described the underlying five-color prism in Example 6 (pp. 12–13). TrureTuring’s fixed Lean declaration AdinkraSmithRefutation.result refutes the entire conjecture. The prism has the prescribed integer Smith diagonal, and its polynomial lift with the interlayer matching weighted by x admits no Smith form over the integer polynomial ring.",
+        "revision": "d613f52a9809fff181994c8dd16eebf15d477053",
+        "sha256": "a615d37c4d1f14b06640607fb1ff0abf52cb5fe087ce8cc221a5f1ae93114d0b"
+      },
+      "state": "preparing",
+      "target_digest": "ae69d23cf856de283ec6ae0603a9b0f56496de9247566a7efcd6b1153fbb808f"
+    }
+  }
 }
