@@ -4,8 +4,10 @@ import D5.S3.Combinatorics.Graph.Adinkra.AdinkraSmithRefutation
 
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro conjecture
+  unfold wishpool_target_prop at conjecture
   apply AdinkraSmithRefutation.result
-  intro W _ _ q G neighbor sign height order hAdinkra hInteger
+  unfold AdinkraSmithRefutation.claim
+  intro W fintypeW decEqW q G neighbor sign height order hAdinkra hInteger
   have hGraph : AdinkraSmithThree.IsAdinkra G neighbor sign height :=
     { colorsPos := hAdinkra.colorsPos
       nonempty := hAdinkra.nonempty
@@ -26,14 +28,14 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
       AdinkraSmithThree.HasSmithFactors
         (Matrix.reindex order order (AdinkraSmithThree.signedLaplacian neighbor sign))
         (AdinkraSmithThree.integerFactors (Fintype.card W) (q + 1)) := by
-    simpa only [AdinkraSmithThree.HasSmithFactors, AdinkraSmithRefutation.HasSmithFactors,
-      AdinkraSmithThree.signedLaplacian, AdinkraSmithRefutation.signedLaplacian,
-      AdinkraSmithThree.colorMatrix, AdinkraSmithRefutation.colorMatrix,
-      AdinkraSmithThree.integerFactors, AdinkraSmithRefutation.integerFactors,
-      AdinkraSmithThree.halfFactors, AdinkraSmithRefutation.halfFactors] using hInteger
-  simpa only [AdinkraSmithThree.HasSmithFactors, AdinkraSmithRefutation.HasSmithFactors,
-    AdinkraSmithThree.polynomialLaplacian, AdinkraSmithRefutation.polynomialLaplacian,
-    AdinkraSmithThree.colorMatrix, AdinkraSmithRefutation.colorMatrix,
-    AdinkraSmithThree.polynomialFactors, AdinkraSmithRefutation.polynomialFactors,
-    AdinkraSmithThree.halfFactors, AdinkraSmithRefutation.halfFactors]
-    using conjecture W q G neighbor sign height order hGraph hInteger'
+    obtain ⟨U, V, hU, hV, hDiagonal, hDivides⟩ := hInteger
+    refine ⟨U, V, hU, hV, ?_, ?_⟩
+    · exact hDiagonal
+    · intro i j hij
+      exact hDivides hij
+  obtain ⟨U, V, hU, hV, hDiagonal, hDivides⟩ :=
+    @conjecture W fintypeW decEqW q G neighbor sign height order hGraph hInteger'
+  refine ⟨U, V, hU, hV, ?_, ?_⟩
+  · exact hDiagonal
+  · intro i j hij
+    exact hDivides hij
